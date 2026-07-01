@@ -25,9 +25,17 @@
                             <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search by name or email…">
                         </div>
                     </div>
+                    {{-- Role filter dropdown --}}
+                    <div class="col-auto">
+                        <select name="role" class="form-select">
+                            <option value="">All Roles</option>
+                            <option value="user"        {{ request('role') === 'user'        ? 'selected' : '' }}>User</option>
+                            <option value="super_admin" {{ request('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                        </select>
+                    </div>
                     <div class="col-auto">
                         <button type="submit" class="btn btn-primary">Search</button>
-                        @if(request('search'))
+                        @if(request('search') || request('role'))
                             <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary ms-1">Clear</a>
                         @endif
                     </div>
@@ -50,6 +58,7 @@
                         <th>#</th>
                         <th>Name</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th>Status</th>
                         <th>Joined</th>
                         <th class="w-1">Actions</th>
@@ -68,6 +77,13 @@
                                 </div>
                             </td>
                             <td class="text-secondary">{{ $user->email }}</td>
+                            <td>
+                                @if($user->role === 'super_admin')
+                                    <span class="badge bg-purple-lt">Super Admin</span>
+                                @else
+                                    <span class="badge bg-blue-lt">User</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($user->email_verified_at)
                                     <span class="badge bg-success-lt">
@@ -92,7 +108,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-secondary py-5">
+                            <td colspan="7" class="text-center text-secondary py-5">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-lg mb-2 d-block mx-auto" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>
                                 No users found.
                             </td>

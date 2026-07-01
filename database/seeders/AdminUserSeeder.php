@@ -4,22 +4,29 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Creates the super admin if it doesn't already exist.
+        // firstOrCreate prevents a duplicate if you run the seeder twice.
+        // The User model's 'hashed' cast on password means we don't need Hash::make().
         User::firstOrCreate(
-            ['email' => 'admin@kitforge.com'],
+            ['email' => 'admin@taskpilot.test'],
             [
-                'name'              => 'Admin',
-                'password'          => Hash::make('password'),
+                'name'              => 'Super Admin',
+                'password'          => 'password',
+                'role'              => 'super_admin',
                 'email_verified_at' => now(),
+                'timezone'          => 'UTC',
             ]
         );
 
-        // Seed 10 demo users
-        User::factory()->count(10)->create();
+        // Also seed 10 regular demo users for testing
+        User::factory()->count(10)->create(['role' => 'user']);
+
+        $this->command->info('✓ Super admin → admin@taskpilot.test / password');
+        $this->command->info('✓ 10 demo users created');
     }
 }

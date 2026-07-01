@@ -34,6 +34,14 @@
                         <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat new password">
                     </div>
                     <div class="mb-3">
+                        <label class="form-label required">Role</label>
+                        <select name="role" class="form-select @error('role') is-invalid @enderror">
+                            <option value="user"        {{ old('role', $user->role) === 'user'        ? 'selected' : '' }}>User</option>
+                            <option value="super_admin" {{ old('role', $user->role) === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                        </select>
+                        @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="mb-3">
                         <label class="form-check">
                             <input type="checkbox" name="email_verified" value="1" class="form-check-input" {{ $user->email_verified_at ? 'checked' : '' }}>
                             <span class="form-check-label">Email verified</span>

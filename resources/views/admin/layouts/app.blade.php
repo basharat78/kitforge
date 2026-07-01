@@ -38,7 +38,9 @@
                         <span class="avatar avatar-sm" style="background-image: url(https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name ?? 'Admin') }}&background=0D6EFD&color=fff)"></span>
                         <div class="d-none d-xl-block ps-2">
                             <div>{{ auth()->user()->name ?? 'Admin' }}</div>
-                            <div class="mt-1 small text-secondary">{{ auth()->user()->email ?? '' }}</div>
+                            <div class="mt-1 small text-secondary">
+                                {{ auth()->user()->roleName() }}
+                            </div>
                         </div>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">

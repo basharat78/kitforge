@@ -83,6 +83,22 @@
                 </div>
             </div>
         </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="subheader">Super Admins</div>
+                    </div>
+                    <div class="h1 mb-3">{{ $stats['super_admins'] }}</div>
+                    <div class="d-flex mb-2">
+                        <div>Admin panel access</div>
+                        <div class="ms-auto">
+                            <span class="text-purple d-inline-flex align-items-center lh-1">Privileged</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="row row-deck row-cards">
@@ -148,6 +164,17 @@
                             </div>
                             <div class="col-auto">
                                 <strong>{{ $stats['new_this_month'] }}</strong>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="text-truncate">
+                                    <span class="badge badge-sm bg-red-lt me-1"></span>
+                                    Super Admins
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <strong>{{ $stats['super_admins'] }}</strong>
                             </div>
                         </div>
                     </div>

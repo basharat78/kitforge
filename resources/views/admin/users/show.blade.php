@@ -19,6 +19,11 @@
                 <span class="avatar avatar-xl mb-3" style="background-image: url(https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&size=128&background=random)"></span>
                 <h3 class="m-0 mb-1">{{ $user->name }}</h3>
                 <div class="text-secondary mb-3">{{ $user->email }}</div>
+                @if($user->role === 'super_admin')
+                    <span class="badge bg-purple-lt me-1">Super Admin</span>
+                @else
+                    <span class="badge bg-blue-lt me-1">User</span>
+                @endif
                 @if($user->email_verified_at)
                     <span class="badge bg-success-lt">Verified</span>
                 @else
@@ -49,8 +54,29 @@
                     </div>
                 </div>
                 <div class="row mb-3">
+                    <div class="col-sm-4 text-secondary">Role</div>
+                    <div class="col-sm-8">
+                        @if($user->role === 'super_admin')
+                            <span class="badge bg-purple-lt">Super Admin</span>
+                        @else
+                            <span class="badge bg-blue-lt">User</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="row mb-3">
                     <div class="col-sm-4 text-secondary">Joined</div>
                     <div class="col-sm-8">{{ $user->created_at->format('M d, Y H:i') }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-secondary">Last Login</div>
+                    <div class="col-sm-8">
+                        @if($user->last_login_at)
+                            {{ $user->last_login_at->format('M d, Y H:i') }}
+                            <span class="text-secondary ms-1">({{ $user->last_login_ip }})</span>
+                        @else
+                            <span class="text-secondary">Never</span>
+                        @endif
+                    </div>
                 </div>
                 <div class="row mb-3">
                     <div class="col-sm-4 text-secondary">Last Updated</div>

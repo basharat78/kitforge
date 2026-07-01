@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
 class UserController extends Controller
@@ -17,8 +16,11 @@ class UserController extends Controller
                 $q->where('name', 'like', "%{$s}%")
                   ->orWhere('email', 'like', "%{$s}%")
             )
+            // Filter by role if the ?role= query param is present
+            ->when($request->role, fn ($q, $r) => $q->where('role', $r))
             ->latest()
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString(); // keeps ?search= and ?role= in pagination links
 
         return view('admin.users.index', compact('users'));
     }
@@ -34,16 +36,19 @@ class UserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // role must be one of the two allowed values
+            'role'     => ['required', 'in:user,super_admin'],
         ]);
 
-        $user = User::create([
+        User::create([
             'name'              => $data['name'],
             'email'             => $data['email'],
-            'password'          => Hash::make($data['password']),
+            'password'          => $data['password'], // model casts it to bcrypt automatically
+            'role'              => $data['role'],
             'email_verified_at' => $request->boolean('email_verified') ? now() : null,
         ]);
 
-        return redirect()->route('admin.users.show', $user)
+        return redirect()->route('admin.users.index')
                          ->with('success', 'User created successfully.');
     }
 
@@ -63,12 +68,15 @@ class UserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'unique:users,email,' . $user->id],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
+            'role'     => ['required', 'in:user,super_admin'],
         ]);
 
         $user->update([
             'name'  => $data['name'],
             'email' => $data['email'],
-            ...(filled($data['password']) ? ['password' => Hash::make($data['password'])] : []),
+            'role'  => $data['role'],
+            // Only update password if a new one was provided
+            ...(filled($data['password']) ? ['password' => $data['password']] : []),
             'email_verified_at' => $request->boolean('email_verified')
                 ? ($user->email_verified_at ?? now())
                 : null,
@@ -80,6 +88,11 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        // Prevent an admin from deleting their own account through the UI
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
         $user->delete();
 
         return redirect()->route('admin.users.index')
